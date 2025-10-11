@@ -1,5 +1,6 @@
 import React from 'react';
-import { Users, Phone, Calendar, Settings, Search, Tags, Mail, X } from 'lucide-react';
+import { Users, Phone, Calendar, Settings,  Tags, Mail, X } from 'lucide-react';
+import { useLocalStorage } from '../hooks/useLocalStorage';
 
 interface SidebarProps {
   activeSection: string;
@@ -9,6 +10,15 @@ interface SidebarProps {
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ activeSection, setActiveSection, isMobileOpen, setIsMobileOpen }) => {
+  const [profileData] = useLocalStorage('crm-profile', {
+    name: 'Ken Gakuru',
+    email: 'kengakuru@example.com',
+    phone: '+1 (555) 123-4567',
+    company: 'Your Company',
+    address: '123 Business St, City, State 12345',
+    bio: 'Experienced professional helping clients achieve their goals.'
+  });
+
   const navigationItems = [
     { id: 'clients', label: 'Clients', icon: Users },
     { id: 'contacts', label: 'Contacts', icon: Phone },
@@ -20,12 +30,19 @@ const Sidebar: React.FC<SidebarProps> = ({ activeSection, setActiveSection, isMo
 
   const handleSectionChange = (section: string) => {
     setActiveSection(section);
-    setIsMobileOpen(false); // Close mobile sidebar when section is selected
+    setIsMobileOpen(false);
+  };
+
+  const getInitials = (name: string) => {
+    const names = name.trim().split(' ');
+    if (names.length >= 2) {
+      return `${names[0][0]}${names[names.length - 1][0]}`.toUpperCase();
+    }
+    return name.substring(0, 2).toUpperCase();
   };
 
   return (
     <>
-      {/* Mobile Overlay */}
       {isMobileOpen && (
         <div 
           className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
@@ -33,7 +50,6 @@ const Sidebar: React.FC<SidebarProps> = ({ activeSection, setActiveSection, isMo
         />
       )}
       
-      {/* Sidebar */}
       <div className={`fixed lg:relative inset-y-0 left-0 z-50 w-64 bg-white dark:bg-gray-800 border-r border-gray-100 dark:border-gray-700 h-screen flex flex-col shadow-xl transform transition-transform duration-300 ease-in-out lg:transform-none ${
         isMobileOpen ? 'translate-x-0 shadow-xl' : '-translate-x-full lg:translate-x-0 lg:shadow-none'
       }`}>
@@ -78,11 +94,11 @@ const Sidebar: React.FC<SidebarProps> = ({ activeSection, setActiveSection, isMo
       <div className="p-4 border-t border-gray-100 dark:border-gray-700">
         <div className="flex items-center">
           <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center shadow-md">
-            <span className="text-sm font-semibold text-white">KG</span>
+            <span className="text-sm font-semibold text-white">{getInitials(profileData.name)}</span>
           </div>
-          <div className="ml-3">
-            <p className="text-sm font-semibold text-gray-900 dark:text-white">Ken Gakuru</p>
-            <p className="text-xs text-gray-600 dark:text-gray-300">kengakuru@example.com</p>
+          <div className="ml-3 overflow-hidden">
+            <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">{profileData.name}</p>
+            <p className="text-xs text-gray-600 dark:text-gray-300 truncate">{profileData.email}</p>
           </div>
         </div>
       </div>
